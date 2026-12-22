@@ -1,0 +1,46 @@
+{
+  "name": "spillcheck",
+  "version": "0.1.0",
+  "description": "Finds personal data inside databases, spreadsheets and exports in a Git repository, including files deleted from history.",
+  "keywords": [
+    "privacy",
+    "pii",
+    "gdpr",
+    "git",
+    "sqlite",
+    "csv",
+    "xlsx",
+    "scanner",
+    "security",
+    "pre-commit",
+    "github-action"
+  ],
+  "license": "MIT",
+  "author": "Anvyy05",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Anvyy05/spillcheck.git"
+  },
+  "bugs": "https://github.com/Anvyy05/spillcheck/issues",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "bin": {
+    "spillcheck": "bin/spillcheck.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
+  }
+}

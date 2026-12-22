@@ -1,0 +1,19 @@
+name: spillcheck
+description: Finds personal data inside databases, spreadsheets and exports, including files deleted from Git history.
+author: Anvyy05
+branding:
+  icon: shield
+  color: blue
+inputs:
+  path:
+    description: Folder to check
+    default: .
+  history:
+    description: Also check past commits. Needs fetch-depth 0 in actions/checkout.
+    default: 'true'
+  fail-on:
+    description: medium, high or never
+    default: medium
+runs:
+  using: node24
+  main: src/action.js

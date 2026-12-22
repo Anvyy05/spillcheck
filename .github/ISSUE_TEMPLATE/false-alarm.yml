@@ -1,0 +1,22 @@
+name: False alarm or missed data
+description: spillcheck flagged something harmless, or missed something personal
+body:
+  - type: markdown
+    attributes:
+      value: "**Do not paste real personal data.** Use invented values with the same shape."
+  - type: input
+    id: format
+    attributes:
+      label: File type
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Column name and an invented example value
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: spillcheck version

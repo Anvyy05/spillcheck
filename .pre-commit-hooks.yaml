@@ -1,0 +1,7 @@
+- id: spillcheck
+  name: spillcheck
+  description: Finds personal data inside databases, spreadsheets and exports.
+  entry: spillcheck --no-history
+  language: node
+  pass_filenames: false
+  always_run: true
