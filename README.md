@@ -3,27 +3,13 @@
 [![Tests](https://github.com/Anvyy05/spillcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/Anvyy05/spillcheck/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**Finds personal data inside the databases, spreadsheets and exports in your Git repository, including files you already deleted.**
+**Finds personal data in your Git repository's databases, spreadsheets and exports, even in files you already deleted.**
 
-Most scanners search text for leaked passwords and API keys. A committed `users.db` or `customers.xlsx` is not text, so many of them skip it or only notice its name. spillcheck opens the file and tells you which tables and columns hold emails, phone numbers, names and more.
+![spillcheck finds a customer database that was deleted but is still in Git history](docs/demo.gif)
 
-```console
-$ spillcheck
-Personal data still in your Git history
+**[Try it in your browser](https://anvyy05.github.io/spillcheck/)**: drop in a file and see which columns hold personal data. Nothing is uploaded.
 
-  backup/live.db (commit 3f9c2ab), 1,204 rows
-    high   users.email: email addresses (1,198)
-    high   users.phone: phone numbers (1,150)
-    medium users.last_ip: public IP addresses (1,031)
-```
-
-- **Looks inside files:** SQLite, Excel, CSV, TSV, JSON, JSON Lines and SQL dumps.
-- **Checks history:** every branch, tag and stash, because deleting a file doesn't remove it from past commits.
-- **Stays on your computer:** no uploads, no account, and no dependencies to install.
-- **Never prints the data:** you see column names and counts, not values.
-- **Tells you what it couldn't check,** such as encrypted or unsupported files.
-
-## Use it
+## Quick start
 
 You need Git and [Node.js 22.16 or newer](https://nodejs.org). In your project folder, run:
 
@@ -32,6 +18,14 @@ npx github:Anvyy05/spillcheck
 ```
 
 Do this **before** you make a repository public.
+
+- **Looks inside files:** SQLite, Excel, CSV, TSV, JSON, JSON Lines and SQL dumps. Most secret scanners only search text for passwords and keys.
+- **Checks history:** every branch, tag and stash, because deleting a file doesn't remove it from past commits.
+- **Stays on your computer:** no uploads, no account, and no dependencies to install.
+- **Never prints the data:** you see column names and counts, not values.
+- **Tells you what it couldn't check,** such as encrypted or unsupported files.
+
+## Options
 
 | Option | What it does |
 | --- | --- |
@@ -42,6 +36,8 @@ Do this **before** you make a repository public.
 | `--max-file-mb 500` | Checks bigger files (default 100 MB) |
 
 Exit codes: `0` nothing found, `1` personal data found, `2` the check could not run.
+
+## Run it automatically
 
 ### On every push, with GitHub Actions
 
@@ -54,7 +50,7 @@ jobs:
   spillcheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # include history
       - uses: Anvyy05/spillcheck@v0.1.0

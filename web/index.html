@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<title>spillcheck: see which columns hold personal data</title>
+<meta name="description" content="Drop in a spreadsheet, database or export and see which columns hold personal data. Nothing is uploaded.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <span class="brand"><img src="icon.svg" alt="" width="28" height="28">spillcheck</span>
+  <a href="https://github.com/Anvyy05/spillcheck">Code on GitHub</a>
+</header>
+<main>
+  <h1>See which columns hold personal data</h1>
+  <p class="lead">Check a spreadsheet, database or export before you share it. The file is read on your device and is never uploaded.</p>
+
+  <div id="drop" class="drop">
+    <p class="drop-title">Drop files here</p>
+    <p class="actions">
+      <button type="button" id="choose" class="primary">Choose files</button>
+      <button type="button" id="sample">Try an example</button>
+    </p>
+    <p class="types">Excel, CSV, TSV, JSON, SQL dumps and SQLite, up to 100 MB each</p>
+    <input type="file" id="input" multiple hidden>
+  </div>
+
+  <p id="status" role="status"></p>
+  <div id="results"></div>
+
+  <section class="notes">
+    <div>
+      <h2>How do I know nothing is uploaded?</h2>
+      <p>Load this page, turn off your internet connection, then check a file. It still works. The page is also set to block connections to any other site.</p>
+    </div>
+    <div>
+      <h2>What can it miss?</h2>
+      <p>It checks the first 10,000 rows of each table, and knows column names in English only. It doesn't read free text, images or PDFs. No findings is a good sign, not proof.</p>
+    </div>
+    <div>
+      <h2>Sharing a whole project?</h2>
+      <p>Deleted files stay in Git history. The <a href="https://github.com/Anvyy05/spillcheck#readme">command line tool</a> checks those too.</p>
+    </div>
+  </section>
+</main>
+<footer><a href="licences.txt">Open-source licences</a></footer>
+<noscript><p class="noscript">This page needs JavaScript, because the check runs in your browser.</p></noscript>
+<script src="app.js" type="module"></script>
+</body>
+</html>

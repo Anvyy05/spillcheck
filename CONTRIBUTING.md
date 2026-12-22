@@ -20,6 +20,9 @@ npm run lint
 | `src/git.js` | Reads files from Git history |
 | `src/index.js` | Runs a scan and builds the report |
 | `src/cli.js` | Command line options and output |
+| `web/` | The website. It runs the same rules and readers in the browser |
+
+To try the website, run `npm run build:web` and serve the `web/dist` folder, for example with `npx serve web/dist`.
 
 ## Adding a rule
 

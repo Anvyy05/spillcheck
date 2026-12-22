@@ -36,11 +36,16 @@
   },
   "scripts": {
     "test": "node --disable-warning=ExperimentalWarning --test",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "build:web": "node web/build.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "buffer": "^6.0.3",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
-    "globals": "^17.15.1"
+    "fflate": "^0.8.4",
+    "globals": "^17.15.1",
+    "sql.js": "^1.17.0"
   }
 }
