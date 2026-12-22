@@ -13,6 +13,18 @@ test('CSV: quotes, line breaks in cells, semicolons and byte order marks', () =>
   assert.deepEqual(t.rows, [['Noor; A', 'said "hi"\nthere']]);
 });
 
+test('CSV: UTF-16 big-endian files are decoded', () => {
+  const littleEndian = Buffer.from(`\uFEFFname,email\nNoor,${EMAIL}\n`, 'utf16le');
+  const bigEndian = Buffer.alloc(littleEndian.length);
+  for (let i = 0; i < littleEndian.length; i += 2) {
+    bigEndian[i] = littleEndian[i + 1];
+    bigEndian[i + 1] = littleEndian[i];
+  }
+  const [t] = readData('a.csv', bigEndian, { maxRows: 100 }).tables;
+  assert.deepEqual(t.columns, ['name', 'email']);
+  assert.deepEqual(t.rows, [['Noor', EMAIL]]);
+});
+
 test('CSV: a file without a header keeps its first row', () => {
   const [t] = read('a.csv', `1,${EMAIL}\n2,b@fictional-people.dev\n`).tables;
   assert.deepEqual(t.columns, ['column 1', 'column 2']);
