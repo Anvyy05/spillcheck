@@ -4,6 +4,11 @@ const { detectColumn } = require('../detect');
 
 function decode(buffer) {
   if (buffer[0] === 0xff && buffer[1] === 0xfe) return buffer.toString('utf16le').slice(1);
+  if (buffer[0] === 0xfe && buffer[1] === 0xff) {
+    // Big-endian: swap each pair of bytes, then read it as little-endian.
+    const swapped = Buffer.from(buffer.subarray(0, buffer.length & ~1)).swap16();
+    return swapped.toString('utf16le').slice(1);
+  }
   return buffer.toString('utf8').replace(/^\uFEFF/, '');
 }
 
