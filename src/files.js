@@ -4,11 +4,16 @@ const path = require('node:path');
 const { readCsv, readJson, readSql } = require('./readers/text');
 const { readSqlite } = require('./readers/sqlite');
 const { readXlsx } = require('./readers/xlsx');
+const zlib = require('node:zlib');
+
+// Same cap as the XLSX reader, so a gzip bomb fails instead of filling memory.
+const MAX_UNPACKED = 200 * 1024 * 1024;
 
 const SQLITE_MAGIC = Buffer.from('SQLite format 3\0');
 // Also matches copies such as "users.db.tmp", "users.db.bak" and "users.csv.old".
 const EXTENSION = /\.(db3?|sqlite3?|csv|tsv|jsonl?|ndjson|sql|xlsx|xlsm)(\.(tmp|bak|backup|old|orig|copy|\d+))?$/i;
-const UNSUPPORTED = /\.(mdb|accdb|parquet|xls|numbers|ods|dump|rdb|bson|pst|(db|sqlite3?|sql|csv|jsonl?)\.(gz|zip|bz2|xz|7z|zst))$/i;
+const UNSUPPORTED = /\.(mdb|accdb|parquet|xls|numbers|ods|dump|rdb|bson|pst|(db|sqlite3?|sql|jsonl?)\.(gz|zip|bz2|xz|7z|zst)|csv\.(zip|bz2|xz|7z|zst))$/i;
+const GZIP_CSV = /\.csv\.gz$/i;
 const SQLITE_SIDECAR = /\.(db3?|sqlite3?)-(wal|journal)$/i;
 const NOT_DATA =
   /^(package(-lock)?|composer|tsconfig.*|jsconfig|deno|biome|turbo|nx|lerna|vercel|manifest|\.?eslintrc|\.?prettierrc|\.all-contributorsrc|npm-shrinkwrap)\.json$/i;
@@ -18,7 +23,7 @@ const isSqlite = (buffer) => buffer.length >= 100 && buffer.subarray(0, 16).equa
 /** Could this path hold data we should look at? Used to choose files from history without reading everything. */
 function isCandidate(file) {
   const name = path.posix.basename(file);
-  return !NOT_DATA.test(name) && (EXTENSION.test(name) || UNSUPPORTED.test(name) || SQLITE_SIDECAR.test(name) || secretFile(name) !== null);
+  return !NOT_DATA.test(name) && (EXTENSION.test(name) || UNSUPPORTED.test(name) || GZIP_CSV.test(name) || SQLITE_SIDECAR.test(name) || secretFile(name) !== null);
 }
 
 function secretFile(name) {
@@ -50,6 +55,14 @@ function readData(file, buffer, options) {
   if (NOT_DATA.test(name)) return null;
   if (SQLITE_SIDECAR.test(name)) return buffer.length ? { skipped: 'SQLite log file; it can hold deleted or recent rows' } : null;
   if (UNSUPPORTED.test(name)) return { skipped: 'this file type is not supported yet' };
+  if (GZIP_CSV.test(name)) {
+    try {
+      if (!buffer.length) return null;
+      return { tables: readCsv(zlib.gunzipSync(buffer, { maxOutputLength: MAX_UNPACKED }), options) };
+    } catch (error) {
+      return { skipped: `could not be read (${error.message.split('\n')[0].slice(0, 80)})` };
+    }
+  }
   try {
     if (isSqlite(buffer)) return { tables: readSqlite(buffer, options) };
     if (!extension || !buffer.length) return null;

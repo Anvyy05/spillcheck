@@ -110,3 +110,14 @@ test('settings and key files: real values are flagged, templates are not', () =>
   assert.equal(read('server.pem', '-----BEGIN CERTIFICATE-----'), null);
   assert.equal(read('server.pem', ['-----BEGIN', 'PRIVATE KEY-----'].join(' ')).finding.kind, 'private-key');
 });
+
+test('CSV.GZ: a gzipped CSV reads like the plain file, and a huge one is not checked', () => {
+  const zlib = require('node:zlib');
+  const { isCandidate } = require('../src/files');
+  const csv = `name,email\nNoor,${EMAIL}\n`;
+  assert.equal(isCandidate('exports/customers.csv.gz'), true);
+  assert.deepEqual(readData('customers.csv.gz', zlib.gzipSync(csv), { maxRows: 100 }), read('customers.csv', csv));
+  assert.match(readData('customers.csv.gz', zlib.gzipSync(Buffer.alloc(201 * 1024 * 1024, 97)), { maxRows: 100 }).skipped, /could not be read/);
+  assert.match(read('customers.csv.gz', 'not gzip').skipped, /could not be read/);
+  assert.match(read('customers.csv.zip', 'x').skipped, /not supported/);
+});

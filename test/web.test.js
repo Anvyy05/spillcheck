@@ -63,3 +63,11 @@ test('website: files it cannot check are never called clean', () => {
   assert.equal(engine.check('photo.png', new Uint8Array(9)).status, 'nothing');
   assert.equal(engine.check('.env', new TextEncoder().encode('API_KEY=abcdef123456')).status, 'secret');
 });
+
+test('website: unpacks gzip files, and stops ones that are too large', () => {
+  const { gunzipSync } = require('../web/src/shims/zlib');
+  const text = Buffer.from('column,'.repeat(50000));
+  const packed = zlib.gzipSync(text);
+  assert.ok(text.equals(gunzipSync(packed, { maxOutputLength: 1e6 })));
+  assert.throws(() => gunzipSync(packed, { maxOutputLength: 1000 }), /too large/);
+});
