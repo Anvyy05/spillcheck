@@ -42,3 +42,16 @@ test('results hold counts, never the values', () => {
   assert.equal(result.matches, 2);
   assert.ok(!JSON.stringify(result).includes(EMAIL));
 });
+
+test('finds Spanish column names for phone, name and birth date', () => {
+  assert.equal(kind('telefono', '98765 43210'), 'phone');
+  assert.equal(kind('Teléfono', '98765 43210'), 'phone');
+  assert.equal(kind('telefono_movil', '98765 43210'), null);
+  assert.equal(kind('nombre', 'Amina Noor'), 'name');
+  assert.equal(kind('nombre_completo', 'Amina Noor'), 'name');
+  assert.equal(kind('nombre', '42'), null);
+  assert.equal(kind('fecha_nacimiento', '1990-04-02'), 'birth-date');
+  assert.equal(kind('fechaNacimiento', '1990-04-02'), 'birth-date');
+  assert.equal(kind('fecha_de_nacimiento', '1990-04-02'), 'birth-date');
+  assert.equal(kind('fecha', '1990-04-02'), null);
+});
