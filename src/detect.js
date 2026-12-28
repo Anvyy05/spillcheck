@@ -63,6 +63,7 @@ const RULES = [
   { kind: 'phone', label: 'phone numbers', severity: 'high', column: /(^|_)(phone|mobile|telephone|tel|whatsapp|cell)(_?(no|num|number))?(_\d)?$/, value: isPhone },
   { kind: 'phone', label: 'phone numbers', severity: 'high', value: (v) => v.startsWith('+') && isPhone(v) && digits(v).length >= 9, byValue: true },
   { kind: 'government-id', label: 'government ID numbers', severity: 'high', column: /(^|_)(ssn|social_security(_number)?|passport(_?(no|num|number))?|national_id|aadhaar|tax_id|driving_licen[cs]e|qid)$/, value: (v) => /\d{4}/.test(v) },
+  { kind: 'government-id', label: 'government ID numbers', severity: 'high', column: /(^|_)pan(_?(no|num|number))?$/, value: (v) => /^[A-Z]{5}\d{4}[A-Z]$/i.test(v) },
   { kind: 'birth-date', label: 'dates of birth', severity: 'high', column: /(^|_)(dob|birth_?da(te|y)|date_of_birth)$/, value: (v) => /\d/.test(v) },
   { kind: 'address', label: 'home or postal addresses', severity: 'high', column: /^((home|street|postal|mailing|billing|shipping|customer|user)_)?address(_?(line)?_?\d)?$|^street$/, value: (v) => isText(v) && /\s/.test(v) },
   { kind: 'health', label: 'health details', severity: 'high', column: /(^|_)(diagnosis|medical_(history|condition|notes)|blood_type|allergies|medication)$/, value: (v) => /\p{L}/u.test(v) },
