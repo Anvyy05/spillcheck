@@ -19,7 +19,7 @@ npx github:Anvyy05/spillcheck
 
 Do this **before** you make a repository public.
 
-- **Looks inside files:** SQLite, Excel, CSV, TSV, JSON, JSON Lines and SQL dumps. Most secret scanners only search text for passwords and keys.
+- **Looks inside files:** SQLite, Excel, CSV, `.csv.gz`, TSV, JSON, JSON Lines and SQL dumps. Most secret scanners only search text for passwords and keys.
 - **Checks history:** every branch, tag and stash, because deleting a file doesn't remove it from past commits.
 - **Stays on your computer:** no uploads, no account, and no dependencies to install.
 - **Never prints the data:** you see column names and counts, not values.
