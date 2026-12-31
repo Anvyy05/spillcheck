@@ -42,3 +42,13 @@ test('results hold counts, never the values', () => {
   assert.equal(result.matches, 2);
   assert.ok(!JSON.stringify(result).includes(EMAIL));
 });
+
+test('finds local phone numbers in other phone column names', () => {
+  for (const name of ['contact_number', 'contactNumber', 'emergency_contact', 'msisdn', 'fax', 'fax_number', 'customer.contact_number']) {
+    assert.equal(kind(name, '98765 43210'), 'phone', name);
+  }
+  assert.equal(kind('phone', '98765 43210'), 'phone');
+  assert.equal(kind('contact_count', '98765 43210'), null);
+  assert.equal(kind('contact', '98765 43210'), null);
+  assert.equal(kind('fax', 'not a number'), null);
+});

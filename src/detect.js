@@ -60,7 +60,7 @@ const RULES = [
   { kind: 'card', label: 'payment card numbers', severity: 'high', column: /(^|_)(card|cc|pan)(_?(no|num|number))?$/, value: isCard },
   { kind: 'password', label: 'passwords', severity: 'high', column: /(^|_)(password|passwd|pwd|passcode)(_?hash)?$/, value: (v) => v.length >= 4 },
   { kind: 'token', label: 'access tokens', severity: 'high', column: /(^|_)(token|secret|api_?key|private_key)$/, value: (v) => /^\S{16,}$/.test(v) },
-  { kind: 'phone', label: 'phone numbers', severity: 'high', column: /(^|_)(phone|mobile|telephone|tel|whatsapp|cell)(_?(no|num|number))?(_\d)?$/, value: isPhone },
+  { kind: 'phone', label: 'phone numbers', severity: 'high', column: /(^|_)((phone|mobile|telephone|tel|whatsapp|cell|msisdn|fax)(_?(no|num|number))?|contact_?(no|num|number)|emergency_contact(_?(no|num|number))?)(_\d)?$/, value: isPhone },
   { kind: 'phone', label: 'phone numbers', severity: 'high', value: (v) => v.startsWith('+') && isPhone(v) && digits(v).length >= 9, byValue: true },
   { kind: 'government-id', label: 'government ID numbers', severity: 'high', column: /(^|_)(ssn|social_security(_number)?|passport(_?(no|num|number))?|national_id|aadhaar|tax_id|driving_licen[cs]e|qid)$/, value: (v) => /\d{4}/.test(v) },
   { kind: 'birth-date', label: 'dates of birth', severity: 'high', column: /(^|_)(dob|birth_?da(te|y)|date_of_birth)$/, value: (v) => /\d/.test(v) },
