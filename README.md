@@ -97,7 +97,7 @@ seed-*.csv
 
 - It isn't a full secret scanner. Use it alongside [Gitleaks](https://github.com/gitleaks/gitleaks) or GitHub secret scanning.
 - It doesn't look for personal data in free-text notes, source code, images or PDFs.
-- Column names are matched in English only for now.
+- Column names are matched in English and, for names, addresses, dates of birth and passwords, some French column names.
 - In history, it finds data files by their file extension.
 - It can miss things. A clean result is a good sign, not proof.
 
