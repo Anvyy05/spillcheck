@@ -42,7 +42,7 @@ const isPhone = (v) => /^\+?[\d ().-]{7,24}$/.test(v) && digits(v).length >= 7 &
 const isEmail = (v) => /^[^\s@<>"]{1,64}@[^\s@<>"]+\.[a-z]{2,24}$/i.test(v) && !RESERVED_EMAIL.test(v);
 const isHash = (v) => /^\$(2[aby]|argon2(id|i|d)|scrypt|6|5|1)\$/.test(v);
 const isToken = (v) =>
-  /^(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_\w{40,}|AKIA[A-Z0-9]{16}|AIza[\w-]{35}|sk_live_\w{16,}|xox[abprs]-[\w-]{10,}|eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]+|[MNO][\w-]{23,27}\.[\w-]{6}\.[\w-]{27,})$/.test(v);
+  /^(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_\w{40,}|AKIA[A-Z0-9]{16}|AIza[\w-]{35}|sk_live_\w{16,}|rk_live_\w{16,}|glpat-[\w-]{20,}|npm_[A-Za-z0-9]{36}|xox[abprs]-[\w-]{10,}|eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]+|[MNO][\w-]{23,27}\.[\w-]{6}\.[\w-]{27,})$/.test(v);
 const isText = (v) => /\p{L}{2}/u.test(v) && v.length <= 200;
 
 /**

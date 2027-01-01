@@ -52,3 +52,25 @@ test('finds local phone numbers in other phone column names', () => {
   assert.equal(kind('contact', '98765 43210'), null);
   assert.equal(kind('fax', 'not a number'), null);
 });
+
+test('finds GitLab, npm and Stripe restricted tokens by their shape', () => {
+  const formats = [
+    ['glpat-', 20],
+    ['npm_', 36],
+    ['rk_live_', 16],
+  ];
+  for (const [prefix, length] of formats) {
+    const fake = prefix + 'a'.repeat(length);
+    assert.equal(kind('value', fake), 'token');
+    assert.equal(kind('value', prefix), null);
+    assert.equal(kind('value', prefix + 'a'.repeat(length - 1)), null);
+    assert.equal(kind('value', 'before ' + fake), null);
+    assert.equal(kind('value', fake + ' after'), null);
+    assert.equal(kind('value', fake + '!'), null);
+  }
+  assert.equal(kind('value', 'glpat-' + 'a_-'.repeat(7)), 'token');
+  assert.equal(kind('value', 'npm_' + 'a'.repeat(37)), null);
+  assert.equal(kind('value', 'npm_' + 'é'.repeat(36)), null);
+  assert.equal(kind('value', null, undefined), null);
+  assert.equal(kind('value', 'sk_live_' + 'a'.repeat(16)), 'token');
+});
