@@ -52,3 +52,21 @@ test('finds local phone numbers in other phone column names', () => {
   assert.equal(kind('contact', '98765 43210'), null);
   assert.equal(kind('fax', 'not a number'), null);
 });
+
+test('finds Spanish column names for phone, name and birth date', () => {
+  assert.equal(kind('telefono', '98765 43210'), 'phone');
+  assert.equal(kind('Teléfono', '98765 43210'), 'phone');
+  assert.equal(kind('telefono_movil', '98765 43210'), null);
+  assert.equal(kind('nombre_completo', 'Amina Noor'), 'name');
+  assert.equal(kind('fecha_nacimiento', '1990-04-02'), 'birth-date');
+  assert.equal(kind('fechaNacimiento', '1990-04-02'), 'birth-date');
+  assert.equal(kind('fecha_de_nacimiento', '1990-04-02'), 'birth-date');
+  assert.equal(kind('fecha', '1990-04-02'), null);
+});
+
+test('does not report plain nombre columns as people\'s names', () => {
+  assert.equal(kind('nombre', 'Silla de oficina'), null);
+  assert.equal(kind('nombre', 'Madrid'), null);
+  assert.equal(kind('nombre', 'Amina Noor'), null);
+  assert.equal(kind('nombre_completo', 'Amina Noor'), 'name');
+});
