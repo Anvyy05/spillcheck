@@ -52,3 +52,29 @@ test('finds local phone numbers in other phone column names', () => {
   assert.equal(kind('contact', '98765 43210'), null);
   assert.equal(kind('fax', 'not a number'), null);
 });
+
+test('recognises additional government ID column names', async (t) => {
+  await t.test('national_id_number', () => {
+    assert.equal(kind('national_id_number', 'N-4821-Z'), 'government-id');
+  });
+  await t.test('drivers_license', () => {
+    assert.equal(kind('drivers_license', 'DL-4821-Z'), 'government-id');
+  });
+  await t.test('emirates_id', () => {
+    assert.equal(kind('emirates_id', '784-2000-4821-Z'), 'government-id');
+  });
+  await t.test('civil_id', () => {
+    assert.equal(kind('civil_id', 'C-4821-Z'), 'government-id');
+  });
+  await t.test('nric', () => {
+    assert.equal(kind('nric', 'S4821Z'), 'government-id');
+  });
+  for (const name of ['national_id', 'driving_licence', 'customer.driversLicense', 'person.emirates_id']) {
+    assert.equal(kind(name, 'ID-4821-Z'), 'government-id', name);
+  }
+  for (const name of ['product_id', 'nric_type', 'civil_identity', 'national_id_number_type', '住宅_id']) {
+    assert.equal(kind(name, 'ID-4821-Z'), null, name);
+  }
+  assert.equal(kind('nric', null), null);
+  assert.equal(kind('civil_id', 'not recorded'), null);
+});
