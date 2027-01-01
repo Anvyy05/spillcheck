@@ -52,3 +52,15 @@ test('finds local phone numbers in other phone column names', () => {
   assert.equal(kind('contact', '98765 43210'), null);
   assert.equal(kind('fax', 'not a number'), null);
 });
+
+test('finds Indian PAN numbers by shape in a pan column, and still reports cards there', () => {
+  assert.equal(kind('pan', 'ABCDE1234F'), 'government-id');
+  assert.equal(kind('pan_number', 'abcde1234f'), 'government-id');
+  assert.equal(kind('PAN Number', 'ABCDE1234F'), 'government-id');
+  assert.equal(kind('pan', '4539578763621486'), 'card');
+  assert.equal(kind('pan', 'ABCDE1234'), null);
+  assert.equal(kind('pan', 'ABCD1234F'), null);
+  assert.equal(kind('pan', 'ABCDE1234FG'), null);
+  assert.equal(kind('notes', 'ABCDE1234F'), null);
+  assert.equal(kind('company', 'ABCDE1234F'), null);
+});
