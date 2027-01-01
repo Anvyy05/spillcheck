@@ -63,3 +63,44 @@ test('website: files it cannot check are never called clean', () => {
   assert.equal(engine.check('photo.png', new Uint8Array(9)).status, 'nothing');
   assert.equal(engine.check('.env', new TextEncoder().encode('API_KEY=abcdef123456')).status, 'secret');
 });
+
+test('website: unpacks gzip files, and stops ones that are too large', () => {
+  const { gunzipSync } = require('../web/src/shims/zlib');
+  const text = Buffer.from('column,'.repeat(50000));
+  const packed = zlib.gzipSync(text);
+  assert.ok(text.equals(gunzipSync(packed, { maxOutputLength: 1e6 })));
+  assert.throws(() => gunzipSync(packed, { maxOutputLength: 1000 }), /too large/);
+});
+
+function lowCompressibilityCsv() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let seed = 123456789;
+  let csv = 'name,value\n';
+  while (csv.length < 160000) {
+    let value = '';
+    for (let i = 0; i < 40; i++) {
+      seed ^= seed << 13;
+      seed ^= seed >>> 17;
+      seed ^= seed << 5;
+      value += chars[(seed >>> 0) % chars.length];
+    }
+    csv += `row,${value}\n`;
+  }
+  return Buffer.from(csv);
+}
+
+test('website: unpacks a full gzip file larger than 64 KB', () => {
+  const { gunzipSync } = require('../web/src/shims/zlib');
+  const text = lowCompressibilityCsv();
+  const packed = zlib.gzipSync(text, { level: 1 });
+  assert.ok(packed.length > 65536);
+  assert.ok(text.equals(gunzipSync(new Uint8Array(packed), { maxOutputLength: 1e6 })));
+});
+
+test('website: rejects a gzip file cut off after the first 64 KB', () => {
+  const { gunzipSync } = require('../web/src/shims/zlib');
+  // At this compression level, fflate returns partial output from the truncated file.
+  const packed = zlib.gzipSync(lowCompressibilityCsv(), { level: 1 });
+  assert.ok(packed.length > 65536);
+  assert.throws(() => gunzipSync(packed.subarray(0, 65536), { maxOutputLength: 1e6 }), /unexpected end of file/);
+});
