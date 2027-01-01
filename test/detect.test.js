@@ -52,3 +52,26 @@ test('finds local phone numbers in other phone column names', () => {
   assert.equal(kind('contact', '98765 43210'), null);
   assert.equal(kind('fax', 'not a number'), null);
 });
+
+test('finds personal data in French column names', () => {
+  const cases = [
+    ['prenom', 'Fictionnelle', 'name'],
+    ['prénom', 'Fictionnelle', 'name'],
+    ['nom_complet', 'Fictionnelle Imaginaire', 'name'],
+    ['nom_de_famille', 'Imaginaire', 'name'],
+    ['adresse', '99 Rue Imaginaire', 'address'],
+    ['date_naissance', '2001-01-01', 'birth-date'],
+    ['mot_de_passe', 'FictionalPass42!', 'password'],
+  ];
+  for (const [name, value, expected] of cases) {
+    assert.equal(kind(name, value), expected, name);
+  }
+  assert.equal(kind('client.Prénom', 'Fictionnelle'), 'name');
+  assert.equal(kind('nom', 'Produit fictif'), null);
+  assert.equal(kind('date', '2001-01-01'), null);
+  assert.equal(kind('nom_produit', 'Produit fictif'), null);
+  assert.equal(kind('prénom', '123'), null);
+  assert.equal(kind('adresse', '123'), null);
+  assert.equal(kind('date_naissance', 'inconnue'), null);
+  assert.equal(kind('mot_de_passe', '***'), null);
+});
